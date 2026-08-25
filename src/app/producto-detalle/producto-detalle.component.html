@@ -1,0 +1,90 @@
+<div style="background: var(--bg-light); padding-top: 120px; padding-bottom: 60px; min-height: 100vh;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+        
+        <div *ngIf="product" style="display: flex; flex-wrap: wrap; gap: 40px; margin-top: 20px;">
+            <!-- Imagen del Producto -->
+            <div style="flex: 1; min-width: 300px;">
+                <div style="padding: 40px; border-radius: 12px; text-align: center; display: flex; align-items: center; justify-content: center; background: var(--white); border: 1px solid var(--border-light); box-shadow: var(--shadow-premium); min-height: 400px;">
+                    <img [src]="product.image" [alt]="product.name" style="max-width: 100%; max-height: 500px; object-fit: contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <div style="display: none;" [innerHTML]="product.svg"></div>
+                </div>
+            </div>
+
+            <!-- Detalles del Producto -->
+            <div style="flex: 1.5; min-width: 300px;">
+                <span class="badge" style="margin-bottom: 15px; display: inline-block;">{{product.brand}}</span>
+                <h1 class="brand-font" style="font-size: 2.5rem; margin-bottom: 10px; color: var(--text-main);">{{product.name}}</h1>
+                <div style="width: 60px; height: 4px; background: var(--primary-red); margin-bottom: 20px;"></div>
+                
+                <p style="font-size: 1.1rem; line-height: 1.6; color: var(--text-muted); margin-bottom: 30px;">
+                    {{product.description}}
+                </p>
+
+                <div style="margin-bottom: 30px;" *ngIf="product.specs && product.specs.length > 0">
+                    <h3 class="brand-font" style="color: var(--text-main); margin-bottom: 15px; font-size: 1.5rem;">Especificaciones y Recomendaciones</h3>
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <div *ngFor="let spec of product.specs" style="background: var(--white); border: 1px solid var(--border-light); border-left: 4px solid var(--primary-red); padding: 15px; border-radius: 8px; box-shadow: var(--shadow-premium);">
+                            <h4 style="color: var(--text-main); margin-bottom: 5px;">{{spec.title}}</h4>
+                            <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0; line-height: 1.5;">{{spec.content}}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div style="margin-top: 40px; display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    <button (click)="mostrarFormulario = true" 
+                       class="btn-primary" style="padding: 15px 40px; font-size: 1.1rem; border: none; cursor: pointer; font-family: inherit;">
+                       COTIZAR AHORA
+                    </button>
+                    <a routerLink="/productos" style="color: var(--text-muted); text-decoration: none; font-weight: 600; padding: 15px 25px; border: 1px solid var(--border-light); border-radius: 50px; transition: var(--transition-smooth);"
+                       onmouseover="this.style.borderColor='var(--primary-red)'; this.style.color='var(--primary-red)';"
+                       onmouseout="this.style.borderColor='var(--border-light)'; this.style.color='var(--text-muted)';">
+                       &larr; VOLVER A PRODUCTOS
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Formulario de Cotización -->
+<div *ngIf="mostrarFormulario" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(30, 4, 10, 0.4); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 20px;"
+     (click)="mostrarFormulario = false">
+    <div class="glass" style="max-width: 500px; width: 100%; padding: 40px; position: relative;" (click)="$event.stopPropagation()">
+        <button (click)="mostrarFormulario = false" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer;">✕</button>
+        
+        <h3 class="brand-font" style="color: var(--text-main); margin-bottom: 5px; font-size: 1.5rem;">Solicitar Cotización</h3>
+        <p style="color: var(--text-muted); margin-bottom: 25px; font-size: 0.9rem;">Producto: <strong style="color: var(--primary-red);">{{product?.name}}</strong></p>
+        
+        <div *ngIf="!cotizacionEnviada">
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <input type="text" placeholder="Nombre completo *" [(ngModel)]="formNombre"
+                       style="padding: 12px 15px; font-size: 0.95rem;">
+                <input type="email" placeholder="Correo electrónico *" [(ngModel)]="formEmail"
+                       style="padding: 12px 15px; font-size: 0.95rem;">
+                <input type="tel" placeholder="Teléfono *" [(ngModel)]="formTelefono"
+                       style="padding: 12px 15px; font-size: 0.95rem;">
+                <textarea placeholder="Mensaje adicional (opcional)" [(ngModel)]="formMensaje" rows="3"
+                       style="padding: 12px 15px; font-size: 0.95rem; resize: vertical;"></textarea>
+            </div>
+            <div *ngIf="formError" style="margin-top: 10px; color: #ff5252; font-size: 0.85rem; font-weight: 600;">
+                ⚠️ Por favor completa nombre, correo y teléfono.
+            </div>
+            <button (click)="enviarCotizacion()" class="btn-primary" 
+                    style="width: 100%; margin-top: 20px; padding: 15px; font-size: 1rem; border: none; cursor: pointer; font-family: inherit;">
+                ENVIAR COTIZACIÓN
+            </button>
+        </div>
+
+        <div *ngIf="cotizacionEnviada" style="text-align: center; padding: 20px 0;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">✅</div>
+            <h4 style="color: #4CAF50; margin-bottom: 10px; font-size: 1.2rem;">¡Cotización enviada!</h4>
+            <p style="color: var(--text-muted); line-height: 1.6;">Se ha abierto tu cliente de correo con los datos de la cotización para <strong>{{product?.name}}</strong>.</p>
+            <p style="color: var(--text-muted); margin-top: 10px; font-size: 0.85rem;">Si no se abrió automáticamente, envía un correo a <strong>ventas&#64;smart-lub.cl</strong></p>
+            <button (click)="mostrarFormulario = false; cotizacionEnviada = false" class="btn-primary" 
+                    style="margin-top: 20px; padding: 12px 30px; border: none; cursor: pointer; font-family: inherit;">
+                CERRAR
+            </button>
+        </div>
+    </div>
+</div>

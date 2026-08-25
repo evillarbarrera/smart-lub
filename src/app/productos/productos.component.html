@@ -1,0 +1,130 @@
+<div class="page-header">
+    <h2 class="brand-font">NUESTROS <span>PRODUCTOS</span></h2>
+    <div class="underline" style="margin: 0 auto 20px;"></div>
+    <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">Explora nuestra selección de lubricantes premium. Filtra por segmento, marca, tipo o viscosidad.</p>
+</div>
+
+<section class="section" style="background: var(--bg-light); padding-top: 20px;">
+    <!-- Segment Tabs (Top) -->
+    <div class="segment-bar">
+        <button *ngFor="let seg of segments"
+                class="segment-btn"
+                [class.active]="activeSegment === seg"
+                (click)="activeSegment = seg">
+            {{seg}}
+        </button>
+    </div>
+
+    <!-- Mobile Filter Toggle -->
+    <div style="padding: 0 5%;">
+        <button class="mobile-filter-toggle" (click)="toggleSidebar()">
+            🔍 Filtros
+            <span class="filter-badge" *ngIf="activeFiltersCount > 0">{{activeFiltersCount}}</span>
+        </button>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay" [class.open]="sidebarOpen" (click)="toggleSidebar()"></div>
+
+    <!-- Catalog Layout: Sidebar + Grid -->
+    <div class="catalog-layout">
+        <!-- Sidebar Filters -->
+        <aside class="filter-sidebar" [class.open]="sidebarOpen">
+            <button class="sidebar-close" (click)="toggleSidebar()">✕</button>
+
+            <!-- Clear Filters -->
+            <button class="clear-btn" *ngIf="activeFiltersCount > 0" (click)="clearAllFilters()">
+                ✕ Limpiar filtros ({{activeFiltersCount}})
+            </button>
+
+            <div class="filter-divider" *ngIf="activeFiltersCount > 0"></div>
+
+            <!-- Brand Filter -->
+            <div class="filter-group">
+                <p class="filter-group-title">MARCA</p>
+                <button *ngFor="let brand of brands"
+                        class="filter-option"
+                        [class.active]="activeBrand === brand"
+                        (click)="activeBrand = brand">
+                    <span class="dot"></span>
+                    {{brand}}
+                </button>
+            </div>
+
+            <div class="filter-divider"></div>
+
+            <!-- Product Type Filter -->
+            <div class="filter-group">
+                <p class="filter-group-title">TIPO DE PRODUCTO</p>
+                <button *ngFor="let type of productTypes"
+                        class="filter-option"
+                        [class.active]="activeType === type"
+                        (click)="activeType = type">
+                    <span class="dot"></span>
+                    {{type}}
+                </button>
+            </div>
+
+            <div class="filter-divider"></div>
+
+            <!-- Viscosity Filter -->
+            <div class="filter-group">
+                <p class="filter-group-title">VISCOSIDAD / GRADO</p>
+                <button *ngFor="let visc of viscosities"
+                        class="filter-option"
+                        [class.active]="activeViscosity === visc"
+                        (click)="activeViscosity = visc">
+                    <span class="dot"></span>
+                    {{visc}}
+                </button>
+            </div>
+        </aside>
+
+        <!-- Products Area -->
+        <div class="products-area">
+            <!-- Results Bar -->
+            <div class="results-bar">
+                <span class="results-count">
+                    <strong>{{filteredProducts.length}}</strong> producto{{filteredProducts.length !== 1 ? 's' : ''}} encontrado{{filteredProducts.length !== 1 ? 's' : ''}}
+                </span>
+            </div>
+
+            <div class="products-grid">
+                <ng-container *ngFor="let product of filteredProducts">
+                    <div class="product-card glass"
+                         (click)="viewDetails(product)" style="cursor: pointer; transition: transform 0.3s;"
+                         onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <div class="product-image" style="position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--white); border: 1px solid var(--border-light); border-bottom: none; border-radius: 12px 12px 0 0;">
+                            <img *ngIf="product.image" [src]="product.image" [alt]="product.name"
+                                 style="max-width: 85%; max-height: 85%; object-fit: contain; z-index: 2;"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <div [innerHTML]="product.svg" [style.display]="product.image ? 'none' : 'block'" style="opacity: 0.5; position: absolute;"></div>
+                        </div>
+                        <div class="product-info">
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+                                <span class="badge">{{product.brand}}</span>
+                                <span class="badge" style="background: rgba(229,57,53,0.12); color: var(--primary-red); font-size: 0.65rem;">{{product.segment}}</span>
+                            </div>
+                            <h3 class="brand-font" style="margin-bottom: 15px; font-size: 0.95rem;">{{product.name}}</h3>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+                                <button class="btn-primary" style="width: 100%; padding: 10px; font-size: 0.85rem;">
+                                    VER MÁS DETALLES
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <!-- No Results -->
+                <div class="no-results" *ngIf="filteredProducts.length === 0">
+                    <h3>No se encontraron productos</h3>
+                    <p>Intenta cambiar los filtros para ver más resultados.</p>
+                    <button class="btn-primary" style="margin-top: 20px; padding: 10px 30px;" (click)="clearAllFilters()">
+                        Ver todos los productos
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
